@@ -1,0 +1,458 @@
+@import "tailwindcss";
+
+:root {
+  --pi-bg: #0a0a0b;
+  --pi-bg-soft: #0f1017;
+  --pi-card: #11131b;
+  --pi-card-strong: #161927;
+  --pi-info: #121522;
+  --pi-elevated: #1a1f30;
+  --pi-accent: #58a6ff;
+  --pi-accent-subtle: #caabff;
+  --pi-accent-cyan: #42d0ff;
+  --pi-accent-blue: #2b7fff;
+  --pi-accent-violet: #8b5cf6;
+  --pi-accent-pink: #ff7de0;
+  --pi-border: #2b3148;
+  --pi-border-muted: #20263a;
+  --pi-border-strong: #3e4c77;
+  --pi-text: #f4f4f6;
+  --pi-text-muted: #abb4ce;
+  --pi-text-dim: #727a93;
+  --pi-success: #3fb950;
+  --pi-error: #f85149;
+  --pi-warning: #f6c76a;
+  --pi-purple: #b89cff;
+  --pi-yellow: #e3b341;
+  --pi-tool-success-bg: #0e1a19;
+  --pi-tool-error-bg: #1a1117;
+  --pi-sidebar-width: 260px;
+  --pi-shadow: 0 22px 72px rgba(0, 0, 0, 0.52);
+  --pi-accent-glow: 0 0 0 1px rgba(88, 166, 255, 0.16), 0 0 26px rgba(43, 127, 255, 0.14),
+    0 0 44px rgba(66, 208, 255, 0.12), 0 0 62px rgba(168, 85, 247, 0.13);
+
+  /* Syntax highlighting */
+  --pi-syntax-comment: #6e7681;
+  --pi-syntax-keyword: #ff84d7;
+  --pi-syntax-function: #b794ff;
+  --pi-syntax-variable: #66c8ff;
+  --pi-syntax-string: #85f7ff;
+  --pi-syntax-number: #7db7ff;
+  --pi-syntax-type: #c8a6ff;
+
+  /* Thinking level colors */
+  --pi-thinking-off: #30363d;
+  --pi-thinking-minimal: #484f58;
+  --pi-thinking-low: #1f6feb;
+  --pi-thinking-medium: #58a6ff;
+  --pi-thinking-high: #d2a8ff;
+  --pi-thinking-xhigh: #f778ba;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  color: var(--pi-text);
+  font-family:
+    "SF Pro Text",
+    "SF Pro Display",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+  -webkit-app-region: no-drag;
+  letter-spacing: -0.01em;
+  background:
+    radial-gradient(circle at top left, rgba(43, 127, 255, 0.26), transparent 36%),
+    radial-gradient(circle at 22% 14%, rgba(66, 208, 255, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(216, 102, 255, 0.22), transparent 34%),
+    radial-gradient(circle at 82% 92%, rgba(255, 125, 224, 0.14), transparent 30%),
+    radial-gradient(circle at 8% 88%, rgba(66, 208, 255, 0.12), transparent 26%),
+    linear-gradient(180deg, #09091a 0%, #0a0912 55%, #0b0a18 100%);
+}
+
+/* Theme variants re-tint the palette tokens so every `bg-pi-*` surface updates. */
+
+body.pi-theme-sunset {
+  --color-pi-bg: #1a0c14;
+  --color-pi-bg-soft: #1f0e18;
+  --color-pi-card: #241220;
+  --color-pi-card-strong: #2c1628;
+  --color-pi-info: #20101b;
+  --color-pi-elevated: #2f1828;
+  --color-pi-border: #5a2e48;
+  --color-pi-border-muted: #3a1e30;
+  --color-pi-border-strong: #7d3f63;
+  --pi-bg: #1a0c14;
+  --pi-bg-soft: #1f0e18;
+  --pi-card: #241220;
+  --pi-card-strong: #2c1628;
+  --pi-info: #20101b;
+  --pi-elevated: #2f1828;
+  --pi-border: #5a2e48;
+  --pi-border-muted: #3a1e30;
+  --pi-border-strong: #7d3f63;
+  --pi-accent: #ff9a6a;
+  --pi-accent-cyan: #ffb26a;
+  --pi-accent-violet: #ff5aa0;
+  --pi-accent-pink: #b452ff;
+  background:
+    radial-gradient(circle at top left, rgba(255, 140, 80, 0.28), transparent 38%),
+    radial-gradient(circle at 28% 12%, rgba(255, 190, 100, 0.2), transparent 30%),
+    radial-gradient(circle at top right, rgba(255, 90, 160, 0.28), transparent 36%),
+    radial-gradient(circle at 82% 90%, rgba(180, 82, 255, 0.2), transparent 34%),
+    radial-gradient(circle at 10% 86%, rgba(255, 140, 80, 0.18), transparent 30%),
+    linear-gradient(180deg, #170a10 0%, #140810 55%, #100815 100%);
+}
+
+body.pi-theme-forest {
+  --color-pi-bg: #07130f;
+  --color-pi-bg-soft: #0a1813;
+  --color-pi-card: #0d1d17;
+  --color-pi-card-strong: #11241c;
+  --color-pi-info: #0c1e18;
+  --color-pi-elevated: #14291f;
+  --color-pi-border: #1f4a36;
+  --color-pi-border-muted: #183a2a;
+  --color-pi-border-strong: #2d6a4e;
+  --pi-bg: #07130f;
+  --pi-bg-soft: #0a1813;
+  --pi-card: #0d1d17;
+  --pi-card-strong: #11241c;
+  --pi-info: #0c1e18;
+  --pi-elevated: #14291f;
+  --pi-border: #1f4a36;
+  --pi-border-muted: #183a2a;
+  --pi-border-strong: #2d6a4e;
+  --pi-accent: #42d0b4;
+  --pi-accent-cyan: #48c4ff;
+  --pi-accent-violet: #7de28a;
+  --pi-accent-pink: #42d0b4;
+  background:
+    radial-gradient(circle at top left, rgba(66, 208, 180, 0.26), transparent 38%),
+    radial-gradient(circle at 28% 12%, rgba(130, 220, 140, 0.2), transparent 30%),
+    radial-gradient(circle at top right, rgba(72, 196, 255, 0.22), transparent 36%),
+    radial-gradient(circle at 82% 90%, rgba(130, 220, 140, 0.18), transparent 32%),
+    radial-gradient(circle at 10% 86%, rgba(66, 208, 255, 0.16), transparent 30%),
+    linear-gradient(180deg, #06120f 0%, #06130f 55%, #07140f 100%);
+}
+
+body.pi-theme-midnight {
+  --color-pi-bg: #06081a;
+  --color-pi-bg-soft: #080a22;
+  --color-pi-card: #0a0d2a;
+  --color-pi-card-strong: #0e1135;
+  --color-pi-info: #0a0d2a;
+  --color-pi-elevated: #131742;
+  --color-pi-border: #2a315e;
+  --color-pi-border-muted: #1a1f46;
+  --color-pi-border-strong: #3c4684;
+  --pi-bg: #06081a;
+  --pi-bg-soft: #080a22;
+  --pi-card: #0a0d2a;
+  --pi-card-strong: #0e1135;
+  --pi-info: #0a0d2a;
+  --pi-elevated: #131742;
+  --pi-border: #2a315e;
+  --pi-border-muted: #1a1f46;
+  --pi-border-strong: #3c4684;
+  --pi-accent: #7fa4ff;
+  --pi-accent-cyan: #5ca9ff;
+  --pi-accent-violet: #8b5cf6;
+  --pi-accent-pink: #b890ff;
+  background:
+    radial-gradient(circle at top left, rgba(43, 96, 255, 0.26), transparent 38%),
+    radial-gradient(circle at 28% 12%, rgba(88, 120, 255, 0.18), transparent 30%),
+    radial-gradient(circle at top right, rgba(139, 92, 246, 0.26), transparent 36%),
+    radial-gradient(circle at 82% 90%, rgba(66, 100, 255, 0.18), transparent 32%),
+    linear-gradient(180deg, #05071a 0%, #06081e 55%, #07091f 100%);
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Scrollbar styling — overlay-style, thin and unobtrusive */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Selection */
+::selection {
+  background: rgba(104, 140, 255, 0.28);
+}
+
+.pi-panel {
+  background: linear-gradient(180deg, rgba(16, 18, 28, 0.98), rgba(11, 12, 20, 0.96));
+  border: 1px solid var(--pi-border-muted);
+  box-shadow: var(--pi-shadow);
+}
+
+.pi-composer {
+  background:
+    linear-gradient(180deg, rgba(24, 26, 40, 0.92), rgba(18, 20, 30, 0.96)),
+    rgba(20, 22, 32, 0.95);
+  border: 1px solid var(--pi-border-muted);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.pi-composer:focus-within {
+  border-color: color-mix(in srgb, var(--pi-accent-violet) 55%, transparent);
+  background:
+    linear-gradient(180deg, rgba(26, 28, 44, 0.97), rgba(20, 22, 36, 0.99)),
+    rgba(20, 22, 32, 0.98);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pi-accent-cyan) 30%, transparent),
+    0 0 26px color-mix(in srgb, var(--pi-accent-cyan) 20%, transparent),
+    0 0 44px color-mix(in srgb, var(--pi-accent-violet) 20%, transparent),
+    0 0 62px color-mix(in srgb, var(--pi-accent-pink) 22%, transparent);
+}
+
+.pi-progress-fill {
+  background: linear-gradient(
+    90deg,
+    var(--pi-accent-cyan) 0%,
+    var(--pi-accent-violet) 55%,
+    var(--pi-accent-pink) 100%
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pi-accent-violet) 45%, transparent);
+}
+
+.pi-scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.pi-scroll-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+.pi-scroll-thin::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+.pi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.pi-tab-active {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pi-accent-cyan) 30%, transparent),
+    color-mix(in srgb, var(--pi-accent-violet) 30%, transparent)
+  );
+  color: var(--pi-text);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--pi-accent-cyan) 40%, transparent),
+    0 0 18px color-mix(in srgb, var(--pi-accent-violet) 25%, transparent);
+}
+
+.pi-btn-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--pi-accent-cyan) 0%,
+    var(--pi-accent-violet) 55%,
+    var(--pi-accent-pink) 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--pi-accent-cyan) 45%, transparent),
+    0 0 32px color-mix(in srgb, var(--pi-accent-violet) 35%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.pi-btn-gradient:hover:not(:disabled) {
+  box-shadow:
+    0 0 24px color-mix(in srgb, var(--pi-accent-cyan) 55%, transparent),
+    0 0 40px color-mix(in srgb, var(--pi-accent-violet) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.pi-btn-gradient:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pi-status-card {
+  position: relative;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--pi-accent-cyan) 10%, transparent),
+      color-mix(in srgb, var(--pi-accent-violet) 10%, transparent) 60%,
+      color-mix(in srgb, var(--pi-accent-pink) 8%, transparent)
+    ),
+    rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pi-accent-cyan) 18%, transparent);
+}
+
+.pi-control-menu {
+  border: 1px solid rgba(112, 123, 180, 0.18);
+  background: rgba(17, 19, 30, 0.98);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 44px rgba(92, 94, 255, 0.12);
+  overflow: hidden;
+}
+
+.pi-transcript-fade {
+  background: var(--pi-bg);
+}
+
+.prose-pi {
+  color: var(--pi-text);
+}
+
+.prose-pi p,
+.prose-pi li {
+  text-wrap: pretty;
+}
+
+.prose-pi a {
+  color: var(--pi-accent-cyan);
+  text-decoration-color: rgba(88, 166, 255, 0.35);
+}
+
+.prose-pi a:hover {
+  color: #9edbff;
+  text-decoration-color: rgba(202, 171, 255, 0.6);
+}
+
+.prose-pi strong {
+  color: #ffffff;
+  text-shadow:
+    0 0 16px rgba(83, 203, 255, 0.1),
+    0 0 24px rgba(177, 118, 255, 0.08);
+}
+
+.prose-pi em {
+  color: #bfe8ff;
+}
+
+.prose-pi code {
+  text-shadow: 0 0 18px rgba(128, 157, 255, 0.18);
+}
+
+.prose-pi li::marker {
+  color: rgba(113, 206, 255, 0.9);
+}
+
+.pi-glow-surface {
+  position: relative;
+}
+
+.pi-glow-surface::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(66, 208, 255, 0.62),
+    rgba(43, 127, 255, 0.52),
+    rgba(132, 92, 246, 0.44),
+    rgba(255, 125, 224, 0.36)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.pi-glow-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 20px rgba(88, 166, 255, 0.14),
+    0 0 34px rgba(66, 208, 255, 0.1),
+    0 0 46px rgba(139, 92, 246, 0.12);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.pi-shiki pre {
+  margin: 0;
+  background: transparent !important;
+}
+
+.pi-shiki code {
+  font-family:
+    "SF Mono",
+    "JetBrains Mono",
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@theme {
+  --color-pi-bg: #0a0a0b;
+  --color-pi-bg-soft: #0f1017;
+  --color-pi-card: #11131b;
+  --color-pi-card-strong: #161927;
+  --color-pi-info: #121522;
+  --color-pi-elevated: #1a1f30;
+  --color-pi-accent: #58a6ff;
+  --color-pi-accent-subtle: #caabff;
+  --color-pi-accent-blue: #2b7fff;
+  --color-pi-border: #2b3148;
+  --color-pi-border-muted: #20263a;
+  --color-pi-border-strong: #3e4c77;
+  --color-pi-text: #f4f4f6;
+  --color-pi-text-muted: #abb4ce;
+  --color-pi-text-dim: #727a93;
+  --color-pi-success: #3fb950;
+  --color-pi-error: #f85149;
+  --color-pi-warning: #f6c76a;
+  --color-pi-purple: #b89cff;
+  --color-pi-tool-success-bg: #0e1a19;
+  --color-pi-tool-error-bg: #1a1117;
+}
