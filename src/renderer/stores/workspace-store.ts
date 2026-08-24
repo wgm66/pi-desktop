@@ -278,7 +278,6 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
           break;
         case "agent_end":
           nextThread.isStreaming = false;
-          nextThread.toolExecutions = {};
           break;
         case "auto_retry_start":
           if (event.errorMessage) nextThread.error = event.errorMessage;
