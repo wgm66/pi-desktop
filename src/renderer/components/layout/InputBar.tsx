@@ -151,14 +151,28 @@ export default function InputBar({ threadId }: Props) {
 
   const executeCommand = useCallback(
     (cmd: string) => {
+      if (cmd === "/compact" || cmd.startsWith("/compact ")) {
+        const compactInstructions = cmd.includes(" ") ? cmd.substring(cmd.indexOf(" ") + 1) : undefined;
+        addUserMessage(threadId, "/compact" + (compactInstructions ? " " + compactInstructions : ""));
+        window.pi.compact(threadId, compactInstructions).then((result: any) => {
+          if (result?.skipped) {
+            setThreadError(threadId, "Context is already minimal \u2014 nothing to compact.");
+          } else {
+            setThreadError(threadId, null);
+          }
+        }).catch((e: unknown) => {
+          console.error("compact failed:", e);
+          setThreadError(threadId, "Compact failed: " + String(e));
+        });
+        setText("");
+        if (textareaRef.current) {
+          textareaRef.current.style.height = "auto";
+        }
+        return true;
+      }
       switch (cmd) {
         case "/new":
           setNewThreadDialogOpen(true);
-          break;
-        case "/compact":
-          window.pi.compact(threadId).catch((e: unknown) =>
-            console.error("compact failed:", e)
-          );
           break;
         case "/settings":
         case "/plugins":
@@ -195,11 +209,13 @@ export default function InputBar({ threadId }: Props) {
     if (!trimmed || isStreaming) return;
 
     if (trimmed.startsWith("/")) {
+      const spaceIdx = trimmed.indexOf(" ");
+      const cmdName = (spaceIdx > 0 ? trimmed.substring(0, spaceIdx) : trimmed).toLowerCase();
       const matched = allCommands.find(
-        (c) => c.command === trimmed.toLowerCase()
+        (c) => c.command === cmdName
       );
       if (matched) {
-        const handled = executeCommand(matched.command);
+        const handled = executeCommand(cmdName + (spaceIdx > 0 ? trimmed.substring(spaceIdx) : ""));
         if (handled) return;
       }
     }

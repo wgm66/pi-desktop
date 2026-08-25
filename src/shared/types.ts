@@ -27,6 +27,9 @@ export const IPC = {
   THREAD_GET_SLASH_COMMANDS: "thread:getSlashCommands",
   THREAD_REWIND: "thread:rewind",
   THREAD_DELETE_MESSAGE: "thread:deleteMessage",
+  THREAD_GET_SESSION_ENTRIES: "thread:getSessionEntries",
+  THREAD_GET_COMPACTION_SETTINGS: "thread:getCompactionSettings",
+  THREAD_SET_COMPACTION_SETTINGS: "thread:setCompactionSettings",
 
   TERMINAL_ENSURE_FOR_THREAD: "terminal:ensureForThread",
   TERMINAL_GET_STATE: "terminal:getState",

@@ -85,6 +85,15 @@ export function registerIpcHandlers(workspace: WorkspaceManager): void {
   ipcMain.handle(IPC.THREAD_REWIND, async (_event, threadId: string, targetEntryId: string) => {
     return await workspace.rewind(threadId, targetEntryId);
   });
+  ipcMain.handle(IPC.THREAD_GET_SESSION_ENTRIES, async (_event, threadId: string) => {
+    return await workspace.getSessionEntries(threadId);
+  });
+  ipcMain.handle(IPC.THREAD_GET_COMPACTION_SETTINGS, async () => {
+    return await workspace.getCompactionSettings();
+  });
+  ipcMain.handle(IPC.THREAD_SET_COMPACTION_SETTINGS, async (_event, settings: any) => {
+    return await workspace.setCompactionSettings(settings);
+  });
 
   ipcMain.handle(IPC.TERMINAL_ENSURE_FOR_THREAD, (_event, threadId: string) => {
     return workspace.ensureThreadTerminal(threadId);

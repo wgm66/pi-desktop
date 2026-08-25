@@ -492,16 +492,53 @@ export class WorkspaceManager {
   }
 
   async compact(threadId: string, instructions?: string): Promise<any> {
-    const result = await this.getThread(threadId).session.compact(instructions);
-    this.emitWorkspaceUpdate();
-    return result;
+    const thread = this.getThread(threadId);
+    try {
+      const result = await thread.session.compact(instructions);
+      this.emitWorkspaceUpdate();
+      return result;
+    } catch (err) {
+      const msg = String(err);
+      if (msg.includes("Nothing to compact") || msg.includes("session too small") || msg.includes("Already compacted")) {
+        console.log("[compact] Native compact skipped —", msg, "— falling back to prompt-based summary");
+        const summaryPrompt = instructions
+          ? `Please summarize the entire conversation so far concisely. Focus on: ${instructions}. This summary will serve as a context compression reference.`
+          : `Please summarize the entire conversation so far concisely. Include key decisions, file changes, and pending tasks. This summary will serve as a context compression reference.`;
+        try {
+          await thread.session.prompt(summaryPrompt);
+          this.emitWorkspaceUpdate();
+          return { summarized: true, method: "prompt_fallback", reason: msg };
+        } catch (fallbackErr) {
+          console.error("[compact] Fallback summary also failed:", fallbackErr);
+          return { skipped: true, reason: msg, fallbackError: String(fallbackErr) };
+        }
+      }
+      throw err;
+    }
   }
 
   async rewind(threadId: string, targetEntryId: string): Promise<void> {
     const thread = this.getThread(threadId);
-    await thread.session.navigateTree(targetEntryId);
-    thread.lastUpdated = new Date().toISOString();
-    this.emitWorkspaceUpdate();
+    try {
+      const result = await thread.session.navigateTree(targetEntryId);
+      thread.lastUpdated = new Date().toISOString();
+      this.emitWorkspaceUpdate();
+      return result;
+    } catch (err) {
+      console.error(`[rewind] navigateTree failed: ${String(err)}`);
+      throw err;
+    }
+  }
+
+  async getSessionEntries(threadId: string): Promise<Array<{ entryId: string; role: string; text: string }>> {
+    const thread = this.getThread(threadId);
+    try {
+      const userMessages = thread.session.getUserMessagesForForking();
+      return userMessages;
+    } catch (err) {
+      console.error(`[getSessionEntries] failed: ${String(err)}`);
+      return [];
+    }
   }
 
   async getSlashCommands(threadId: string): Promise<Array<{ name: string; description: string }>> {
@@ -1183,6 +1220,40 @@ export class WorkspaceManager {
       return config.defaultProvider || null;
     } catch {
       return null;
+    }
+  }
+
+  async getCompactionSettings(): Promise<{ enabled: boolean; reserveTokens: number; keepRecentTokens: number }> {
+    const defaults = { enabled: true, reserveTokens: 16384, keepRecentTokens: 20000 };
+    try {
+      if (!existsSync(AGENT_SETTINGS_PATH)) return defaults;
+      const config = JSON.parse(readFileSync(AGENT_SETTINGS_PATH, "utf8"));
+      return {
+        enabled: config.compaction?.enabled ?? defaults.enabled,
+        reserveTokens: config.compaction?.reserveTokens ?? defaults.reserveTokens,
+        keepRecentTokens: config.compaction?.keepRecentTokens ?? defaults.keepRecentTokens,
+      };
+    } catch {
+      return defaults;
+    }
+  }
+
+  async setCompactionSettings(settings: { enabled?: boolean; reserveTokens?: number; keepRecentTokens?: number }): Promise<{ success: boolean }> {
+    try {
+      let config: any = {};
+      if (existsSync(AGENT_SETTINGS_PATH)) {
+        config = JSON.parse(readFileSync(AGENT_SETTINGS_PATH, "utf8"));
+      }
+      if (!config.compaction) config.compaction = {};
+      if (settings.enabled !== undefined) config.compaction.enabled = settings.enabled;
+      if (settings.reserveTokens !== undefined) config.compaction.reserveTokens = settings.reserveTokens;
+      if (settings.keepRecentTokens !== undefined) config.compaction.keepRecentTokens = settings.keepRecentTokens;
+      writeFileSync(AGENT_SETTINGS_PATH, JSON.stringify(config, null, 2));
+      console.log("[compaction] Settings updated:", JSON.stringify(config.compaction));
+      return { success: true };
+    } catch (err) {
+      console.error("[compaction] Failed to save settings:", err);
+      return { success: false };
     }
   }
 }

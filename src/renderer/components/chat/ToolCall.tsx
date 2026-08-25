@@ -37,6 +37,8 @@ function getToolSummary(toolName: string | null, args: any): string {
       return `find "${args.pattern || args.glob || ""}"`;
     case "ls":
       return args.path || "ls";
+    case "look_at":
+      return args.file_path || args.goal || "look_at";
     default:
       return toolName;
   }
@@ -57,6 +59,16 @@ function formatResult(toolName: string | null, result: any): string {
   if (result.output) return result.output;
   if (result.text) return result.text;
   return JSON.stringify(result, null, 2);
+}
+
+function extractResultImages(result: any): Array<{ base64?: string; mimeType?: string; url?: string }> {
+  if (!result) return [];
+  if (result.content && Array.isArray(result.content)) {
+    return result.content
+      .filter((c: any) => c.type === "image" || (c.image && (c.image.base64 || c.image.url)))
+      .map((c: any) => c.image || c);
+  }
+  return [];
 }
 
 export default function ToolCall({ toolName, args, execution }: Props) {
@@ -174,6 +186,20 @@ export default function ToolCall({ toolName, args, execution }: Props) {
               >
                 {formatResult(toolName, result)}
               </pre>
+              {extractResultImages(result).map((img, i) => {
+                const imgSrc = img.base64
+                  ? `data:${img.mimeType || "image/png"};base64,${img.base64}`
+                  : img.url;
+                if (!imgSrc) return null;
+                return (
+                  <img
+                    key={`result-img-${i}`}
+                    src={imgSrc}
+                    alt="Tool result image"
+                    className="mt-2 max-w-full h-auto rounded-lg border border-pi-border-muted"
+                  />
+                );
+              })}
             </div>
           )}
 

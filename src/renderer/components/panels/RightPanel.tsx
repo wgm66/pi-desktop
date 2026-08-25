@@ -168,6 +168,8 @@ export default function RightPanel({ threadId }: Props) {
   const [compactInstructions, setCompactInstructions] = useState("");
   const [codexUsage, setCodexUsage] = useState<CodexUsageSnapshot | null>(null);
   const [codexUsageLoading, setCodexUsageLoading] = useState(false);
+  const [compactionSettings, setCompactionSettings] = useState({ enabled: true, reserveTokens: 16384, keepRecentTokens: 20000 });
+  const [compactionSaving, setCompactionSaving] = useState(false);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const dragging = useRef(false);
   const startX = useRef(0);
@@ -235,6 +237,21 @@ export default function RightPanel({ threadId }: Props) {
       window.clearInterval(interval);
     };
   }, [inspectorTab]);
+
+  useEffect(() => {
+    if (typeof window.pi?.getCompactionSettings === "function") {
+      window.pi.getCompactionSettings().then(setCompactionSettings).catch(console.error);
+    }
+  }, []);
+
+  const saveCompactionSettings = async () => {
+    setCompactionSaving(true);
+    try {
+      await window.pi.setCompactionSettings(compactionSettings);
+    } finally {
+      setCompactionSaving(false);
+    }
+  };
 
   const toolExecutions = useMemo(
     () => Object.values(thread?.toolExecutions || {}).reverse(),
@@ -486,6 +503,55 @@ export default function RightPanel({ threadId }: Props) {
                 >
                   Compact thread
                 </button>
+              </div>
+
+              <div className="mt-5 border-t border-pi-border-muted pt-4">
+                <div className="pb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-pi-text-dim/90">
+                  Auto-compaction
+                </div>
+                <label className="flex items-center justify-between py-1.5 text-[12px] text-pi-text">
+                  <span>Enable auto-compaction</span>
+                  <input
+                    type="checkbox"
+                    checked={compactionSettings.enabled}
+                    onChange={(e) => setCompactionSettings({ ...compactionSettings, enabled: e.target.checked })}
+                    className="h-3.5 w-3.5 accent-white"
+                  />
+                </label>
+                <label className="block py-1.5 text-[12px] text-pi-text">
+                  <span className="text-pi-text-muted">Reserve tokens (auto trigger threshold)</span>
+                  <input
+                    type="number"
+                    value={compactionSettings.reserveTokens}
+                    onChange={(e) => setCompactionSettings({ ...compactionSettings, reserveTokens: Number(e.target.value) })}
+                    min={1024}
+                    step={1024}
+                    className="mt-1 w-full rounded-md border border-pi-border-muted bg-pi-card px-2 py-1 text-[12px] text-pi-text outline-none focus:border-pi-border-strong"
+                  />
+                </label>
+                <label className="block py-1.5 text-[12px] text-pi-text">
+                  <span className="text-pi-text-muted">Keep recent tokens (uncompressed tail)</span>
+                  <input
+                    type="number"
+                    value={compactionSettings.keepRecentTokens}
+                    onChange={(e) => setCompactionSettings({ ...compactionSettings, keepRecentTokens: Number(e.target.value) })}
+                    min={1024}
+                    step={1024}
+                    className="mt-1 w-full rounded-md border border-pi-border-muted bg-pi-card px-2 py-1 text-[12px] text-pi-text outline-none focus:border-pi-border-strong"
+                  />
+                </label>
+                <div className="mt-2 flex justify-end">
+                  <button
+                    onClick={saveCompactionSettings}
+                    disabled={compactionSaving}
+                    className="rounded-md bg-white/[0.06] px-3 py-1.5 text-[12px] text-pi-text hover:bg-white/[0.1] disabled:opacity-50"
+                  >
+                    {compactionSaving ? "Saving..." : "Save settings"}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[10px] text-pi-text-dim/70">
+                  Changes apply to new sessions. Restart Pi for existing sessions.
+                </p>
               </div>
             </section>
           </div>

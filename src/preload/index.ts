@@ -46,6 +46,12 @@ const api = {
     ipcRenderer.invoke(IPC.THREAD_GET_SLASH_COMMANDS, threadId),
   rewind: (threadId: string, targetEntryId: string) =>
     ipcRenderer.invoke(IPC.THREAD_REWIND, threadId, targetEntryId),
+  getSessionEntries: (threadId: string) =>
+    ipcRenderer.invoke(IPC.THREAD_GET_SESSION_ENTRIES, threadId),
+  getCompactionSettings: () =>
+    ipcRenderer.invoke(IPC.THREAD_GET_COMPACTION_SETTINGS),
+  setCompactionSettings: (settings: any) =>
+    ipcRenderer.invoke(IPC.THREAD_SET_COMPACTION_SETTINGS, settings),
 
   ensureThreadTerminal: (threadId: string) =>
     ipcRenderer.invoke(IPC.TERMINAL_ENSURE_FOR_THREAD, threadId),

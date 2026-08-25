@@ -18,6 +18,12 @@ export interface ContentBlock {
   args?: any;
   result?: any;
   isError?: boolean;
+  image?: {
+    data?: string;
+    base64?: string;
+    mimeType?: string;
+    url?: string;
+  };
 }
 
 export interface ChatMessage {
@@ -150,6 +156,12 @@ function parseMessages(rawMessages: any[]): ChatMessage[] {
       args: content.args ?? content.arguments,
       result: content.result,
       isError: content.isError,
+      image: content.type === "image" ? {
+        data: content.data || content.image?.data,
+        base64: content.base64 || content.image?.base64,
+        mimeType: content.mimeType || content.image?.mimeType,
+        url: content.url || content.image?.url,
+      } : undefined,
     })),
     timestamp: message.timestamp || Date.now(),
     model: message.model,
@@ -602,12 +614,17 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     set((state) => {
       const thread = state.threads[threadId];
       if (!thread) return {};
+      const msgIndex = thread.messages.findIndex((m) => m.id === messageId);
+      if (msgIndex === -1) return {};
+      const deleted = thread.messages[msgIndex];
+      const newMessages = thread.messages.filter((m) => m.id !== messageId);
       return {
         threads: {
           ...state.threads,
           [threadId]: {
             ...thread,
-            messages: thread.messages.filter((m) => m.id !== messageId),
+            messages: newMessages,
+            error: deleted.role === "assistant" ? undefined : thread.error,
           },
         },
       };
@@ -619,8 +636,26 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     if (!thread) return;
     const message = thread.messages.find((m) => m.id === messageId);
     if (!message) return;
-    const entryId = message.entryId || message.id;
+    let entryId = message.entryId;
+    if (!entryId) {
+      try {
+        const entries = await window.pi.getSessionEntries(threadId);
+        const match = entries.find((e: any) => {
+          const msgText = message.content.find((c) => c.type === "text")?.text || "";
+          return e.text && e.text.includes(msgText.slice(0, 50));
+        });
+        if (match) {
+          entryId = match.entryId;
+        }
+      } catch {
+        return;
+      }
+    }
     if (!entryId) return;
-    await window.pi.rewind(threadId, entryId);
+    try {
+      await window.pi.rewind(threadId, entryId);
+    } catch (err) {
+      console.error("[rewindToMessage] failed:", err);
+    }
   },
 }));

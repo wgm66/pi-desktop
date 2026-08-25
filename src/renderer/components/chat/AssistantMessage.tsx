@@ -18,6 +18,7 @@ export default function AssistantMessage({ message, threadId, isStreaming }: Pro
   const thinkingBlock = message.content.find((c) => c.type === "thinking");
   const textBlock = message.content.find((c) => c.type === "text");
   const toolCalls = message.content.filter((c) => c.type === "toolCall");
+  const imageBlocks = message.content.filter((c) => c.type === "image");
 
   return (
     <div className="space-y-3">
@@ -39,6 +40,19 @@ export default function AssistantMessage({ message, threadId, isStreaming }: Pro
             args={tc.args}
             execution={execution}
           />
+        );
+      })}
+
+      {/* Image content */}
+      {imageBlocks.map((img, i) => {
+        const imgSrc = img.image?.base64
+          ? `data:${img.image.mimeType || "image/png"};base64,${img.image.base64}`
+          : img.image?.url || img.image?.data;
+        if (!imgSrc) return null;
+        return (
+          <div key={`img-${i}`} className="rounded-xl overflow-hidden border border-pi-border-muted">
+            <img src={imgSrc} alt="Generated content" className="max-w-full h-auto" />
+          </div>
         );
       })}
 

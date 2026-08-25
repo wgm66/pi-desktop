@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWorkspaceStore } from "../../stores/workspace-store";
 import UserMessage from "./UserMessage";
 import AssistantMessage from "./AssistantMessage";
+import ToolResultCard from "./ToolResultCard";
 import DecisionCard, { type DecisionEvent } from "./DecisionCard";
 
 interface Props {
@@ -76,7 +77,10 @@ export default function MessageList({ threadId }: Props) {
               />
             );
           }
-          // Skip tool_result messages (rendered inline with assistant)
+          // Skip tool_result messages — now rendered as ToolResultCard
+          if (msg.role === "tool_result") {
+            return <ToolResultCard key={msg.id} message={msg} />;
+          }
           return null;
         })}
 
